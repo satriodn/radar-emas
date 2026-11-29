@@ -4,121 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar Emas Antam</title>
-<meta name="theme-color" content="#8a6100">
+<meta name="theme-color" content="#f6f2ea">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
-<style>
-/* Layout: satu kolom ringkas: jawaban, angka, grafik, sebab, sejarah, proyeksi, simulator, agenda */
-:root{
-  color-scheme:light;
-  --bg:#f2f4f6; --surface:#ffffff; --ink:#17212b; --muted:#56636f; --line:#dde3e8;
-  --accent:#8a6100; --accent-soft:#fdf1d0;
-  --buy:#2a78d6; --sell:#eb6834; --down:#b3261e; --up:#17703a;
-  --display:"Archivo","Segoe UI",system-ui,sans-serif;
-  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark;
-  --bg:#101214; --surface:#191919; --ink:#eef1f4; --muted:#a5b0ba; --line:#30353b;
-  --accent:#f0c14b; --accent-soft:#33290f;
-  --buy:#3987e5; --sell:#d95926; --down:#ff8a80; --up:#6fd394;
-}}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#101214; --surface:#191919; --ink:#eef1f4; --muted:#a5b0ba; --line:#30353b;
-  --accent:#f0c14b; --accent-soft:#33290f;
-  --buy:#3987e5; --sell:#d95926; --down:#ff8a80; --up:#6fd394;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
-main{max-width:920px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
-h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2}
-h1{font-size:30px;font-weight:800}
-h2{font-size:21px}
-h3{font-size:16px}
-p{margin:0;max-width:68ch}
-.muted,.tile .muted{color:var(--muted)}
-.times{margin:0;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 14px;font-variant-numeric:tabular-nums}
-.times dt{color:var(--muted)} .times dd{margin:0;font-weight:700}
-@media (max-width:640px){.times{grid-template-columns:minmax(0,1fr);gap:0}.times dd{margin-bottom:8px}}
-.warn{border:2px solid var(--down);border-radius:10px;padding:12px;color:var(--down);font-weight:700}
-.small{font-size:14px}
-section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.verdict{background:var(--accent-soft);border:2px solid var(--accent)}
-.verdict strong.big{font:800 24px/1.25 var(--display)}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile span{display:block;font-size:14px;color:var(--muted)}
-.tile b{display:block;font:800 22px/1.3 var(--display);font-variant-numeric:tabular-nums}
-.neg,.tile .neg{color:var(--down)} .pos,.tile .pos{color:var(--up)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,input{font:inherit;color:inherit}
-button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer}
-button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700}
-button:hover{border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
-.k-buy{background:var(--buy)} .k-sell{background:var(--sell)}
-#chartWrap{position:relative}
-#chart{display:block;width:100%;height:300px;touch-action:pan-y}
-#chart text{fill:var(--muted);font:13px var(--body);font-variant-numeric:tabular-nums}
-#tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--ink);border-radius:8px;padding:8px 10px;font-size:14px;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-.causes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cause{border:1px solid var(--line);border-left:6px solid var(--down);border-radius:8px;padding:12px}
-.cause.hold{border-left-color:var(--up)}
-.cause[hidden]{display:none}
-.tag{font-size:13px;font-weight:700;color:var(--down)}
-.hold .tag{color:var(--up)}
-.bars{display:flex;flex-direction:column;gap:10px}
-.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:10px;align-items:center}
-.track{height:18px}
-.fill{height:100%;background:var(--buy);border-radius:0 4px 4px 0;transition:width .4s}
-.bar.now .fill{background:var(--accent)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.bar small{grid-column:2 / 4;color:var(--muted);margin-top:-8px}
-.proj{display:flex;flex-direction:column;gap:8px}
-.prow{display:grid;grid-template-columns:190px minmax(0,1fr) 84px;gap:10px;align-items:center}
-.prow .lane{position:relative;height:22px;border-bottom:1px solid var(--line)}
-.prow .lane i{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--up)}
-.prow.low .lane i{background:var(--down)}
-.prow .lane u{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--muted)}
-.prow b{text-align:right;font-variant-numeric:tabular-nums}
-.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-label{display:flex;flex-direction:column;gap:4px;font-weight:600;min-width:0}
-label output{font:800 20px var(--display);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--accent)}
-input[type=number],select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
-.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.result .tile{background:var(--bg)}
-ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-a{color:var(--buy)}
-@media (max-width:640px){
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .causes,.controls,.result{grid-template-columns:minmax(0,1fr)}
-  .prow{grid-template-columns:minmax(0,1fr) 84px}
-  .prow .lane{grid-column:1 / 3;grid-row:2}
-  .tile b{font-size:19px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<header>
+<nav aria-label="Menu utama">
+  <div class="links"><a href="#grafik">Grafik</a><a href="#sebab">Analisis</a></div>
+  <a class="brand" href="#atas"><img src="assets/mark.webp" alt="" decoding="async"><span>RADAR EMAS</span></a>
+  <div class="links end"><a class="btn solid" href="#hitung">Hitung</a></div>
+</nav>
+<main id="atas">
+<header class="hero dark panel">
+  <img class="beam" src="assets/beam.webp" alt="">
+  <span class="pill">Emas batangan Antam · 1 gram</span>
   <h1>Radar Emas Antam</h1>
-  <p class="muted" id="stamp">Memuat data…</p>
   <p class="warn" id="warn" role="alert" hidden></p>
+  <div class="price"><span>Harga beli</span><b id="tBuy">–</b><span id="tBuyD"></span></div>
+  <div class="cta"><a class="btn solid" href="#grafik">Lihat grafik</a><a class="btn" href="#hitung">Hitung pembelian</a></div>
+  <img class="hero-img" src="assets/hero.webp" alt="Tumpukan batangan emas" fetchpriority="high">
+  <div class="dash">
+    <div class="tile"><span>Buyback (kamu jual)</span><b id="tSell">–</b><span id="tSellD"></span></div>
+    <div class="tile"><span>Selisih beli dan jual</span><b id="tGap">–</b><span id="tGapD"></span></div>
+    <div class="tile"><span>Buyback harus naik agar impas</span><b id="tBep">–</b><span>1 gram, termasuk PPh beli 0,25%</span></div>
+  </div>
+  <p class="muted small" id="stamp">Memuat data…</p>
 </header>
 
-<section aria-labelledby="hTimes">
-  <h2 id="hTimes">Waktu pembaruan</h2>
-  <dl class="times">
+<section id="waktu" class="block card rv" aria-labelledby="hTimes">
+<div class="head left"><span class="pill live">Status data</span><h2 id="hTimes">Waktu pembaruan</h2></div>
+<dl class="times">
     <dt>Harga Antam diperbarui</dt><dd id="wAntam">–</dd>
     <dt>Situs terakhir diterbitkan</dt><dd id="wSite">–</dd>
     <dt>Harga emas dunia per</dt><dd id="wXau">–</dd>
@@ -129,32 +47,27 @@ a{color:var(--buy)}
   <p class="small muted">Halaman mengecek otomatis tiap 60 detik selama terbuka. Harga Antam hanya berubah kalau data di situs ini diperbarui. Setelah data diperbarui, waktu harga Antam menunjukkan kapan data dicatat. Di akhir pekan pasar emas dunia tutup, jadi angkanya bisa tidak bergerak.</p>
 </section>
 
-<section class="verdict">
-  <span class="small">Apakah akan makin turun? Penilaian tanggal 29 November 2026, tidak berubah otomatis.</span>
+<section class="block dark panel verdict">
+<div class="split flip"><div class="art rv"><img src="assets/radar.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<span class="eyebrow">Apakah akan makin turun? Penilaian tanggal 29 November 2026, tidak berubah otomatis.</span>
   <strong class="big">Condong turun atau mendatar sampai awal 2027</strong>
   <p>Ini penilaian dari data yang ada, bukan kepastian. Pembalikan naik butuh pemicu, misalnya bank sentral AS (The Fed) melunak atau perang Iran mereda.</p>
+</div></div>
 </section>
 
-<div class="tiles">
-  <div class="tile"><span>Harga beli</span><b id="tBuy">–</b><span id="tBuyD"></span></div>
-  <div class="tile"><span>Buyback (kamu jual)</span><b id="tSell">–</b><span id="tSellD"></span></div>
-  <div class="tile"><span>Selisih beli dan jual</span><b id="tGap">–</b><span id="tGapD"></span></div>
-  <div class="tile"><span>Buyback harus naik agar impas</span><b id="tBep">–</b><span>1 gram, termasuk PPh beli 0,25%</span></div>
-</div>
-
-<section>
-  <h2>Pasar dunia saat ini</h2>
-  <div class="result" aria-live="polite">
-    <div class="tile"><span>Emas dunia per ons</span><b id="lXau">–</b><span id="lXauS"></span></div>
-    <div class="tile"><span>Kurs per US$</span><b id="lIdr">–</b><span id="lIdrS"></span></div>
-    <div class="tile"><span>Premi Antam</span><b id="lPrem">–</b><span class="muted">jarak harga beli Antam di atas nilai emas dunia</span></div>
+<section class="block">
+<div class="head rv"><span class="pill">Live</span><h2>Pasar dunia saat ini</h2></div>
+<div class="result worlds" aria-live="polite">
+    <div class="tile world dark rv"><img src="assets/globe.webp" alt="" loading="lazy" decoding="async"><span>Emas dunia per ons</span><b id="lXau">–</b><span id="lXauS"></span></div>
+    <div class="tile world dark rv"><img src="assets/coins.webp" alt="" loading="lazy" decoding="async"><span>Kurs per US$</span><b id="lIdr">–</b><span id="lIdrS"></span></div>
+    <div class="tile world dark rv"><img src="assets/mark.webp" alt="" loading="lazy" decoding="async"><span>Premi Antam</span><b id="lPrem">–</b><span class="muted">jarak harga beli Antam di atas nilai emas dunia</span></div>
   </div>
   <p class="small muted">Emas: <a href="https://xaus.com">XAUS</a>, dicek tiap 60 detik. Kurs: <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>, dicek tiap jam, sumbernya memperbarui sekali sehari. Angka indikatif, bukan harga transaksi.</p>
 </section>
 
-<section>
-  <h2>Pergerakan harga harian</h2>
-  <div class="row" role="group" aria-label="Rentang waktu">
+<section id="grafik" class="block card">
+<div class="head rv"><span class="pill">Grafik</span><h2>Pergerakan harga harian</h2></div>
+<div class="row" role="group" aria-label="Rentang waktu">
     <button data-range="7">1 minggu</button>
     <button data-range="30">1 bulan</button>
     <button data-range="92" aria-pressed="true">3 bulan</button>
@@ -167,45 +80,50 @@ a{color:var(--buy)}
   <div class="scroll" id="tbl" hidden></div>
 </section>
 
-<section>
-  <h2>Kenapa turun? (analisis 29 November 2026)</h2>
-  <div class="row" role="group" aria-label="Saring penyebab">
+<section id="sebab" class="block dark panel">
+<div class="head rv"><span class="pill">Analisis</span><h2>Kenapa turun? (analisis 29 November 2026)</h2></div>
+<div class="row" role="group" aria-label="Saring penyebab">
     <button data-f="all" aria-pressed="true">Semua</button>
     <button data-f="press">Menekan harga</button>
     <button data-f="hold">Menahan penurunan</button>
   </div>
   <div class="causes">
-    <div class="cause"><span class="tag">▼ Menekan, paling kuat</span><h3>Suku bunga AS</h3><p>Peluang kenaikan pada rapat 8–9 Desember sekitar 99%. Inflasi PCE Oktober 3,8%. Imbal hasil obligasi sekitar 5,14% dan dolar dekat puncak 22 bulan.</p></div>
-    <div class="cause"><span class="tag">▼ Menekan</span><h3>Perang Iran</h3><p>Sejak 28 Februari. Minyak mahal mendorong inflasi, lalu The Fed menaikkan bunga. Perdamaian dinilai sebagai jalan pulih paling mungkin.</p></div>
-    <div class="cause"><span class="tag">▼ Menekan</span><h3>Jual paksa dan penjualan negara</h3><p>Kejatuhan Nasdaq awal November memaksa investor menjual emas. Pada Maret, Turki melepas sekitar 60 ton untuk membela mata uangnya.</p></div>
-    <div class="cause"><span class="tag">▼ Menekan</span><h3>Permintaan ritel dan perhiasan lemah</h3><p>Pada kuartal III, pembelian batangan dan koin turun 19% dan permintaan perhiasan juga lemah.</p></div>
-    <div class="cause hold"><span class="tag">▲ Menahan</span><h3>Bank sentral masih membeli</h3><p>321 ton pada kuartal III, naik 42% dari setahun sebelumnya. China membeli 25,8 ton lagi pada Oktober.</p></div>
-    <div class="cause hold"><span class="tag">▲ Menahan</span><h3>Pembeli India dan China</h3><p>Permintaan fisik naik lagi akhir November karena harga lebih murah.</p></div>
-    <div class="cause hold"><span class="tag">▲ Menahan harga Antam</span><h3>Rupiah melemah</h3><p>Rekor terlemah Rp18.401 per dolar pada 26 November. Pemicunya bunga AS, risiko MSCI, fiskal, dan dinamika politik, termasuk pengunduran diri wakil presiden pada 12 November.</p></div>
-    <div class="cause hold"><span class="tag">▲ Efek sesaat</span><h3>Pemilu sela AS</h3><p>Demokrat merebut DPR dan Senat pada 3 November. Emas melonjak 3,4%, lalu turun lagi.</p></div>
+    <div class="cause rv"><img src="assets/bank.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▼ Menekan, paling kuat</span><h3>Suku bunga AS</h3><p>Peluang kenaikan pada rapat 8–9 Desember sekitar 99%. Inflasi PCE Oktober 3,8%. Imbal hasil obligasi sekitar 5,14% dan dolar dekat puncak 22 bulan.</p></div></div>
+    <div class="cause rv"><img src="assets/oil.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▼ Menekan</span><h3>Perang Iran</h3><p>Sejak 28 Februari. Minyak mahal mendorong inflasi, lalu The Fed menaikkan bunga. Perdamaian dinilai sebagai jalan pulih paling mungkin.</p></div></div>
+    <div class="cause rv"><img src="assets/selloff.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▼ Menekan</span><h3>Jual paksa dan penjualan negara</h3><p>Kejatuhan Nasdaq awal November memaksa investor menjual emas. Pada Maret, Turki melepas sekitar 60 ton untuk membela mata uangnya.</p></div></div>
+    <div class="cause rv"><img src="assets/ring.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▼ Menekan</span><h3>Permintaan ritel dan perhiasan lemah</h3><p>Pada kuartal III, pembelian batangan dan koin turun 19% dan permintaan perhiasan juga lemah.</p></div></div>
+    <div class="cause hold rv"><img src="assets/vault.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▲ Menahan</span><h3>Bank sentral masih membeli</h3><p>321 ton pada kuartal III, naik 42% dari setahun sebelumnya. China membeli 25,8 ton lagi pada Oktober.</p></div></div>
+    <div class="cause hold rv"><img src="assets/bangles.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▲ Menahan</span><h3>Pembeli India dan China</h3><p>Permintaan fisik naik lagi akhir November karena harga lebih murah.</p></div></div>
+    <div class="cause hold rv"><img src="assets/rupiah.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▲ Menahan harga Antam</span><h3>Rupiah melemah</h3><p>Rekor terlemah Rp18.401 per dolar pada 26 November. Pemicunya bunga AS, risiko MSCI, fiskal, dan dinamika politik, termasuk pengunduran diri wakil presiden pada 12 November.</p></div></div>
+    <div class="cause hold rv"><img src="assets/ballot.webp" alt="" loading="lazy" decoding="async"><div><span class="tag">▲ Efek sesaat</span><h3>Pemilu sela AS</h3><p>Demokrat merebut DPR dan Senat pada 3 November. Emas melonjak 3,4%, lalu turun lagi.</p></div></div>
   </div>
 </section>
 
-<section>
-  <h2>Dibanding penurunan masa lalu</h2>
-  <div class="row" role="group" aria-label="Pilih pasar">
+<section id="masalalu" class="block card">
+<div class="head rv"><span class="pill">Sejarah</span><h2>Dibanding penurunan masa lalu</h2></div>
+<div class="split"><div class="art rv"><img src="assets/hourglass.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<div class="row" role="group" aria-label="Pilih pasar">
     <button data-h="world" aria-pressed="true">Emas dunia (dolar)</button>
     <button data-h="antam">Antam (rupiah)</button>
   </div>
   <div class="bars" id="bars"></div>
   <p class="small" id="histNote"></p>
+</div></div>
 </section>
 
-<section>
-  <h2>Proyeksi analis per 29 November 2026, emas dunia per ons</h2>
-  <p class="small muted">Garis putus-putus adalah harga sekitar US$3.640 pada 27 November. Titik merah lebih rendah, titik hijau lebih tinggi. Angka bank sering direvisi.</p>
+<section id="proyeksi" class="block dark panel">
+<div class="head rv"><span class="pill">Proyeksi</span><h2>Proyeksi analis per 29 November 2026, emas dunia per ons</h2></div>
+<div class="split flip"><div class="art rv"><img src="assets/telescope.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<p class="small muted">Garis putus-putus adalah harga sekitar US$3.640 pada 27 November. Titik merah lebih rendah, titik hijau lebih tinggi. Angka bank sering direvisi.</p>
   <div class="proj" id="proj"></div>
   <p class="small">TradingKey memperkirakan harga bisa menguji US$3.000 lalu pulih ke sekitar US$4.000. Penulis Modern Diplomacy memberi peluang 50% turun pelan, 25% jatuh di bawah sekitar US$3.500, dan 25% kembali ke US$4.000. J.P. Morgan Private Bank memperkirakan US$4.450–4.750 pada akhir 2027.</p>
+</div></div>
 </section>
 
-<section>
-  <h2>Coba sendiri: kalau emas dan rupiah berubah</h2>
-  <div class="row" role="group" aria-label="Skenario siap pakai">
+<section id="coba" class="block card">
+<div class="head rv"><span class="pill">Simulator</span><h2>Coba sendiri: kalau emas dan rupiah berubah</h2></div>
+<div class="split"><div class="art rv"><img src="assets/scale.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<div class="row" role="group" aria-label="Skenario siap pakai">
     <button id="sNow">Sekarang</button>
     <button data-s="3300,18500,14.5">Turun</button>
     <button data-s="3650,18300,15">Datar</button>
@@ -222,11 +140,13 @@ a{color:var(--buy)}
     <div class="tile"><span>Kalau beli hari ini, jual di kondisi itu</span><b id="rPL"></b><span class="muted">belum termasuk pajak jual</span></div>
   </div>
   <p class="small muted">Model sederhana untuk memahami arah, bukan ramalan. Premi adalah jarak harga Antam di atas nilai emas dunia dalam rupiah; awal September 2026 sekitar 5%, akhir November sekitar 17%.</p>
+</div></div>
 </section>
 
-<section>
-  <h2>Kalkulator pembelian hari ini</h2>
-  <div class="controls">
+<section id="hitung" class="block card">
+<div class="head rv"><span class="pill">Kalkulator</span><h2>Kalkulator pembelian hari ini</h2></div>
+<div class="split flip"><div class="art rv"><img src="assets/bar.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<div class="controls">
     <label for="dana">Dana (Rp)<input type="number" id="dana" min="0" step="500000" value="10000000"></label>
     <label for="size">Pecahan<select id="size"></select></label>
     <label for="tahap">Dibagi berapa tahap<select id="tahap"><option>1</option><option selected>3</option><option>4</option><option>6</option></select></label>
@@ -239,22 +159,26 @@ a{color:var(--buy)}
   <p id="cPlan" class="small"></p>
   <p class="small muted" id="cDate"></p>
   <p class="small muted">Sudah termasuk PPh beli 0,25%. Pajak jual belum dihitung. Untuk penjualan di atas Rp10 juta ada PPh 22, dan sumber berbeda soal tarifnya (1,5% atau 0,25%).</p>
+</div></div>
 </section>
 
-<section>
-  <h2>Yang perlu dipantau</h2>
-  <ol>
+<section id="pantau" class="block dark panel">
+<div class="head rv"><span class="pill">Agenda</span><h2>Yang perlu dipantau</h2></div>
+<div class="split"><div class="art rv"><img src="assets/magnifier.webp" alt="" loading="lazy" decoding="async"></div><div class="stack rv">
+<ol>
     <li><b>2 Desember:</b> jadwal MPR memilih wakil presiden pengganti (satu sumber menyebut 9 Desember). Amati reaksi rupiah.</li>
     <li><b>8–9 Desember (waktu AS):</b> rapat The Fed. Nada untuk 2027 lebih penting daripada kenaikannya.</li>
     <li><b>Tanda membaik:</b> emas dunia bertahan di atas US$4.000, Antam di atas Rp 2.565.000, dan selisih buyback menyempit.</li>
     <li><b>Kalau tetap beli:</b> pakai dana yang tidak diperlukan 3–5 tahun, bertahap, setelah dana darurat aman.</li>
   </ol>
   <p class="small muted">Bukan nasihat keuangan berlisensi. Keputusan ada di kamu. Cek stok, harga, dan pajak di butik sebelum transaksi.</p>
+</div></div>
 </section>
 
-<section class="small">
-  <h2>Sumber</h2>
-  <div class="row">
+<footer class="dark panel">
+<img class="silk" src="assets/silk.webp" alt="" loading="lazy">
+<h2>Sumber</h2>
+<div class="row">
     <a href="https://logammulia.com/harga-hari-ini/emas?tab=beli">Logam Mulia (harga harian)</a>
     <a href="https://moderndiplomacy.eu/2026/11/22/gold-sell-off-2026-fed-rate-hikes-iran-war-central-banks/">Modern Diplomacy</a>
     <a href="https://cryptonews.net/news/finance/33818341">Peluang bunga The Fed</a>
@@ -272,7 +196,7 @@ a{color:var(--buy)}
     <a href="https://www.thestreet.com/investing/goldman-sachs-2027-gold-forecast-cut">Goldman Sachs</a>
     <a href="https://theraisinahills.com/gold-price-crash-explained-why-falling-forecast-fed-hikes-november-2026/">UBS</a>
   </div>
-</section>
+</footer>
 </main>
 
 <script>
@@ -455,6 +379,15 @@ $('refresh').onclick=()=>load(true);
 load();
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=nextAt)load()});
+</script>
+<script>
+// Muncul perlahan saat digulir
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.querySelectorAll('.head h2').forEach(h=>h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span class="w" style="transition-delay:${Math.min(i*60,600)}ms">${w.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join(' '));
+  document.documentElement.classList.add('anim');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
 </script>
 </body>
 </html>
