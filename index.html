@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <nav aria-label="Menu utama">
@@ -82,6 +83,10 @@
 
 <section id="sebab" class="block dark panel">
 <div class="head rv"><span class="pill">Analisis</span><h2>Kenapa turun? (analisis 29 November 2026)</h2></div>
+<div class="chain rv" role="group" aria-label="Rantai sebab utama">
+  <ol class="flow"><li>Perang Iran</li><li>Minyak mahal</li><li>Inflasi naik</li><li>Bunga AS naik</li><li class="end">▼ Emas tertekan</li></ol>
+  <ol class="flow hold"><li>Rupiah melemah</li><li class="end">▲ Harga Antam tertahan</li></ol>
+</div>
 <div class="row" role="group" aria-label="Saring penyebab">
     <button data-f="all" aria-pressed="true">Semua</button>
     <button data-f="press">Menekan harga</button>
@@ -389,5 +394,6 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 }
 </script>
+<script src="motion.js"></script>
 </body>
 </html>
