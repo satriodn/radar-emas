@@ -13,7 +13,7 @@ ol.flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% +
 }
 
 /* Pita harga berjalan */
-.ticker{overflow:hidden;border-radius:999px;border:1px solid #2c271c;background:#030302;color:#f8f3e7;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker{flex:none;overflow:hidden;border-block:1px solid #2c271c;background:#030302;color:#f8f3e7;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .ticker .belt{display:flex;width:max-content;animation:belt 32s linear infinite}
 .ticker:hover .belt,.ticker.paused .belt{animation-play-state:paused}
 .ticker span{display:flex;gap:8px;align-items:center;padding:10px 20px;font-size:13px;white-space:nowrap;color:#b3a994}
@@ -22,9 +22,11 @@ ol.flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% +
 @keyframes belt{to{transform:translateX(-50%)}}
 
 /* Panggung hero: radar di lantai dan debu emas */
-.stage{position:relative;display:flex;justify-content:center;width:100%;margin:4px 0 -34px}
-.stage .hero-img{position:relative;z-index:1;margin:0}
-.floor{position:absolute;left:50%;top:68%;width:min(820px,128%);aspect-ratio:1;translate:-50% -50%;transform:rotateX(72deg);border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,transparent 0 13.6%,rgba(240,205,115,.6) 13.6% 14.2%);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+/* ruang di bawah emas untuk piringan radar */
+.stage{position:relative;display:flex;justify-content:center;width:100%;padding-bottom:78px}
+.stage .hero-img{position:relative;z-index:1}
+.stage::after{content:"";position:absolute;left:50%;bottom:48px;width:min(340px,62%);height:56px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(247,214,128,.34),transparent);pointer-events:none}
+.floor{position:absolute;left:50%;top:calc(100% - 74px);width:min(640px,108%);aspect-ratio:1;translate:-50% -50%;transform:rotateX(72deg);border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,transparent 0 13.6%,rgba(240,205,115,.6) 13.6% 14.2%);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
 .floor::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 265deg,rgba(233,196,106,.08) 280deg,rgba(247,214,128,.85) 359deg,transparent 360deg);animation:spin 5s linear infinite}
 .floor i{position:absolute;width:12px;height:12px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 22px 8px rgba(247,214,128,.55);opacity:0;animation:blip 5s ease-out infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
@@ -73,4 +75,4 @@ ol.flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% +
 .anim .stack.rv:not(.in) ol li{opacity:0;translate:30px 0}
 .anim .stack ol li:nth-child(2){transition-delay:.15s}.anim .stack ol li:nth-child(3){transition-delay:.3s}.anim .stack ol li:nth-child(4){transition-delay:.45s}
 
-@media (prefers-reduced-motion:reduce){.ticker .belt{width:auto;flex-wrap:wrap;justify-content:center}.ticker span[aria-hidden]{display:none}.ticker{border-radius:18px;-webkit-mask-image:none;mask-image:none}.floor::before,.floor i{display:none}}
+@media (prefers-reduced-motion:reduce){.ticker .belt{width:auto;flex-wrap:wrap;justify-content:center}.ticker span[aria-hidden]{display:none}.ticker{-webkit-mask-image:none;mask-image:none}.floor::before,.floor i{display:none}}

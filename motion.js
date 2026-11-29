@@ -12,6 +12,19 @@ q('.hero').after(tk);
 const sync=id=>{const el=document.getElementById(id);if(!el.dataset.counting)qa(`[data-k="${id}"]`,tk).forEach(b=>b.textContent=el.textContent)};
 items.forEach(([id])=>{new MutationObserver(()=>sync(id)).observe(document.getElementById(id),{childList:true});sync(id)});
 
+// Tandai menu sesuai bagian yang sedang dibaca
+const strip=q('nav .strip'),targets=qa('nav .strip a').map(a=>q(a.getAttribute('href'))).concat(q('#hitung'),q('#sumber')).filter(Boolean);
+targets.sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1);
+let cur='';
+function mark(){
+  const line=innerHeight*.35;let id='atas';
+  for(const t of targets)if(t.id!=='atas'&&t.getBoundingClientRect().top<line)id=t.id;
+  if(id===cur)return;cur=id;
+  qa('nav .links a:not(.btn)').forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  const a=q('nav .strip a[aria-current]');if(a&&strip.clientWidth)strip.scrollTo({left:a.offsetLeft-strip.offsetLeft-(strip.clientWidth-a.offsetWidth)/2,behavior:'smooth'});
+}
+addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+
 if(!moving)return;
 
 // Angka menghitung naik, sekali saat pertama terlihat
