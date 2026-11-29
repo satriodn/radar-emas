@@ -126,7 +126,7 @@ a{color:var(--buy)}
     <dt>Halaman terakhir mengecek</dt><dd id="wCheck">–</dd>
   </dl>
   <div class="row"><button id="refresh">Cek sekarang</button><span class="small muted" id="wNext"></span></div>
-  <p class="small muted">Halaman mengecek otomatis tiap 60 detik selama terbuka. Harga Antam hanya berubah kalau data di situs ini diperbarui. Logam Mulia mencantumkan waktunya sampai menit. Di akhir pekan pasar emas dunia tutup, jadi angkanya bisa tidak bergerak.</p>
+  <p class="small muted">Halaman mengecek otomatis tiap 60 detik selama terbuka. Harga Antam hanya berubah kalau data di situs ini diperbarui. Setelah data diperbarui, waktu harga Antam menunjukkan kapan data dicatat. Di akhir pekan pasar emas dunia tutup, jadi angkanya bisa tidak bergerak.</p>
 </section>
 
 <section class="verdict">
@@ -421,7 +421,7 @@ function render(){
   const keep=$('size').value;
   $('size').innerHTML=sizes.map(([g,h],i)=>`<option value="${i}">${g.toLocaleString('id-ID')} gram (${rp(h)})</option>`).join('');
   $('size').value=keep!==''?keep:sizes.findIndex(x=>x[0]===1);
-  $('cDate').textContent=`Harga pecahan per ${tgl(D.pecahan_tanggal)}.`;
+  $('cDate').textContent=`Harga pecahan selain 1 gram per ${tgl(D.pecahan_tanggal)}.`;
   draw();calc();sim();
 }
 function staleness(){

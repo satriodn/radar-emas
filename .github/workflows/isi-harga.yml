@@ -1,0 +1,70 @@
+name: Isi harga Antam
+
+on:
+  workflow_dispatch:
+    inputs:
+      beli:
+        description: "Harga beli 1 gram, contoh 2514000"
+        required: true
+        type: string
+      buyback:
+        description: "Harga buyback per gram, contoh 2171000"
+        required: true
+        type: string
+      tanggal:
+        description: "Tanggal YYYY-MM-DD (kosongkan untuk hari ini)"
+        required: false
+        type: string
+      pecahan:
+        description: "Opsional, contoh 0.5=1307000; 5=12345000"
+        required: false
+        type: string
+      paksa:
+        description: "Terima perubahan lebih dari 10% (centang hanya kalau sudah dicek)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: isi-harga
+
+jobs:
+  isi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Periksa, simpan, dan terbitkan
+        env:
+          BELI: ${{ inputs.beli }}
+          BUYBACK: ${{ inputs.buyback }}
+          TANGGAL: ${{ inputs.tanggal }}
+          PECAHAN: ${{ inputs.pecahan }}
+          PAKSA: ${{ inputs.paksa }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          args=(--beli="$BELI" --buyback="$BUYBACK" --tanggal="$TANGGAL" --pecahan="$PECAHAN"
+                --sumber="logammulia.com (diisi lewat formulir)")
+          if [ "$PAKSA" = "true" ]; then args+=(--paksa); fi
+          if ! hasil=$(python3 update.py "${args[@]}" 2>&1); then
+            echo "$hasil"
+            echo "### Tidak disimpan" >> "$GITHUB_STEP_SUMMARY"
+            echo "$hasil" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$(echo "$hasil" | tail -n 1)"
+            exit 1
+          fi
+          echo "$hasil"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Isi harga Antam lewat formulir" data.json
+          git push
+          # Commit dari workflow tidak memicu Pages, jadi minta penerbitan ulang.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          echo "### Tersimpan" >> "$GITHUB_STEP_SUMMARY"
+          echo "$hasil" >> "$GITHUB_STEP_SUMMARY"
+          echo "Situs diperbarui dalam 1 sampai 2 menit." >> "$GITHUB_STEP_SUMMARY"
