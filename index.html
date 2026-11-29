@@ -40,6 +40,9 @@ h2{font-size:21px}
 h3{font-size:16px}
 p{margin:0;max-width:68ch}
 .muted,.tile .muted{color:var(--muted)}
+.times{margin:0;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 14px;font-variant-numeric:tabular-nums}
+.times dt{color:var(--muted)} .times dd{margin:0;font-weight:700}
+@media (max-width:640px){.times{grid-template-columns:minmax(0,1fr);gap:0}.times dd{margin-bottom:8px}}
 .warn{border:2px solid var(--down);border-radius:10px;padding:12px;color:var(--down);font-weight:700}
 .small{font-size:14px}
 section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -113,6 +116,19 @@ a{color:var(--buy)}
   <p class="warn" id="warn" role="alert" hidden></p>
 </header>
 
+<section aria-labelledby="hTimes">
+  <h2 id="hTimes">Waktu pembaruan</h2>
+  <dl class="times">
+    <dt>Harga Antam diperbarui</dt><dd id="wAntam">–</dd>
+    <dt>Situs terakhir diterbitkan</dt><dd id="wSite">–</dd>
+    <dt>Harga emas dunia per</dt><dd id="wXau">–</dd>
+    <dt>Kurs dolar per</dt><dd id="wFx">–</dd>
+    <dt>Halaman terakhir mengecek</dt><dd id="wCheck">–</dd>
+  </dl>
+  <div class="row"><button id="refresh">Cek sekarang</button><span class="small muted" id="wNext"></span></div>
+  <p class="small muted">Halaman mengecek otomatis tiap 60 detik selama terbuka. Harga Antam hanya berubah kalau data di situs ini diperbarui. Logam Mulia mencantumkan waktunya sampai menit. Di akhir pekan pasar emas dunia tutup, jadi angkanya bisa tidak bergerak.</p>
+</section>
+
 <section class="verdict">
   <span class="small">Apakah akan makin turun? Penilaian tanggal 29 November 2026, tidak berubah otomatis.</span>
   <strong class="big">Condong turun atau mendatar sampai awal 2027</strong>
@@ -133,7 +149,7 @@ a{color:var(--buy)}
     <div class="tile"><span>Kurs per US$</span><b id="lIdr">–</b><span id="lIdrS"></span></div>
     <div class="tile"><span>Premi Antam</span><b id="lPrem">–</b><span class="muted">jarak harga beli Antam di atas nilai emas dunia</span></div>
   </div>
-  <p class="small muted">Emas: <a href="https://xaus.com">XAUS</a>, dimuat saat halaman dibuka dan tiap 5 menit. Kurs: <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>, diperbarui sekali sehari. Angka indikatif, bukan harga transaksi.</p>
+  <p class="small muted">Emas: <a href="https://xaus.com">XAUS</a>, dicek tiap 60 detik. Kurs: <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>, dicek tiap jam, sumbernya memperbarui sekali sehari. Angka indikatif, bukan harga transaksi.</p>
 </section>
 
 <section>
@@ -364,15 +380,31 @@ function showWorld(){
   if(!touched)now();
 }
 async function getJSON(u){const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error(r.status);return r.json()}
-async function live(){
+const pad=n=>String(n).padStart(2,'0');
+function waktu(v,detik=true){
+  const t=new Date(v);if(v==null||isNaN(t))return '–';
+  const w=new Date(t.getTime()+7*36e5),s=pad(w.getUTCSeconds());
+  return `${w.getUTCDate()} ${bl[w.getUTCMonth()]} ${w.getUTCFullYear()}, ${pad(w.getUTCHours())}:${pad(w.getUTCMinutes())}${detik?':'+s:''} WIB`;
+}
+let fxAt=0,xauOk=false,fxOk=false;
+async function live(force){
   if(!D)return;
   const f=D.dunia_cadangan;
   world=world||{xau:f.xau,idr:f.idr,xauNote:'cadangan '+tgl(f.tanggal),idrNote:'cadangan '+tgl(f.tanggal)};
-  const[g,k]=await Promise.allSettled([getJSON('https://xaus.com/api/v1/spot'),getJSON('https://open.er-api.com/v6/latest/USD')]);
-  const x=g.status==='fulfilled'?Number(g.value.spot_usd_oz??g.value.xau?.price??g.value.gold?.price):NaN;
-  if(x>500&&x<20000){world.xau=x;world.xauNote='dimuat '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
-  const i=k.status==='fulfilled'?Number(k.value.rates?.IDR):NaN;
-  if(i>5000&&i<100000){world.idr=i;world.idrNote='per '+new Date(k.value.time_last_update_unix*1000).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+  const needFx=force||!fxOk||Date.now()-fxAt>36e5;
+  const[g,k]=await Promise.allSettled([getJSON('https://xaus.com/api/v1/spot'),needFx?getJSON('https://open.er-api.com/v6/latest/USD'):Promise.resolve(null)]);
+  const gv=g.status==='fulfilled'?g.value:null,x=Number(gv?.spot_usd_oz??gv?.xau?.price);
+  if(x>500&&x<20000){
+    xauOk=true;world.xau=x;world.xauNote=gv.stale?'sumber menandai data lama':'harga langsung';
+    $('wXau').textContent=waktu(gv.price_as_of??gv.updated_at)+(gv.stale?' (data lama)':'');
+  }else $('wXau').textContent=(xauOk?$('wXau').textContent.split(' · ')[0]:'cadangan '+tgl(f.tanggal))+' · gagal dicek '+waktu(Date.now()).split(', ')[1];
+  if(needFx){
+    const kv=k.status==='fulfilled'?k.value:null,i=Number(kv?.rates?.IDR);
+    if(i>5000&&i<100000){
+      fxOk=true;fxAt=Date.now();world.idr=i;world.idrNote='kurs harian';
+      $('wFx').textContent=waktu(kv.time_last_update_unix*1000);
+    }else $('wFx').textContent=(fxOk?$('wFx').textContent.split(' · ')[0]:'cadangan '+tgl(f.tanggal))+' · gagal dicek '+waktu(Date.now()).split(', ')[1];
+  }
   showWorld();
 }
 function change(el,a,z,since){const d=(z/a-1)*100;el.textContent=(d<0?'▼ turun ':d>0?'▲ naik ':'tetap ')+pct(Math.abs(d))+' sejak '+since;el.className=d<0?'neg':d>0?'pos':'muted'}
@@ -380,8 +412,7 @@ function render(){
   data=D.riwayat.map(([iso,b,s])=>({iso,d:tgl(iso).slice(0,-5),b,s}));
   const z=data.at(-1),edge=new Date(new Date(z.iso)-92*864e5).toISOString().slice(0,10),a=data.find(p=>p.iso>=edge);
   $('stamp').textContent=`Harga Antam per ${tgl(z.iso)}. Harga per gram, pecahan 1 gram. Sumber: ${D.sumber}.`;
-  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}),age=Math.round((new Date(today)-new Date(z.iso))/864e5);
-  $('warn').hidden=age<=1;$('warn').textContent=`Harga Antam di halaman ini sudah ${age} hari tidak diperbarui. Cek logammulia.com sebelum transaksi.`;
+  $('wAntam').textContent=waktu(D.diperbarui,new Date(D.diperbarui).getUTCSeconds()!==0);
   $('tBuy').textContent=rp(z.b);$('tSell').textContent=rp(z.s);$('tGap').textContent=rp(z.b-z.s);
   change($('tBuyD'),a.b,z.b,a.d);change($('tSellD'),a.s,z.s,a.d);
   $('tGapD').textContent=`${pct((z.b-z.s)/z.b*100)} (${a.d}: ${pct((a.b-a.s)/a.b*100)})`;
@@ -393,17 +424,37 @@ function render(){
   $('cDate').textContent=`Harga pecahan per ${tgl(D.pecahan_tanggal)}.`;
   draw();calc();sim();
 }
-let seen='';
-async function load(){
-  try{
-    const d=await getJSON('data.json?t='+Date.now()),key=JSON.stringify(d);
-    if(key!==seen){seen=key;D=d;render()}
-    live();
-  }catch(e){if(!D){$('stamp').textContent='Data gagal dimuat. Periksa koneksi lalu muat ulang halaman.'}}
+function staleness(){
+  const z=data.at(-1);if(!z)return;
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}),age=Math.round((new Date(today)-new Date(z.iso))/864e5);
+  $('warn').hidden=age<=1;$('warn').textContent=`Harga Antam di halaman ini sudah ${age} hari tidak diperbarui. Cek logammulia.com sebelum transaksi.`;
 }
+let seen='',busy=false,nextAt=0;
+async function load(force){
+  if(busy)return;busy=true;$('refresh').disabled=true;$('wNext').textContent='Sedang mengecek…';
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json(),key=JSON.stringify(d);
+    if(key!==seen){D=d;render();seen=key}
+    $('wSite').textContent=waktu(r.headers.get('last-modified'));
+    staleness();
+    await live(force);
+    $('wCheck').textContent=waktu(Date.now());
+  }catch(e){
+    $('wCheck').textContent='gagal pada '+waktu(Date.now());
+    if(!D)$('stamp').textContent='Data gagal dimuat. Periksa koneksi lalu tekan Cek sekarang.';
+  }finally{busy=false;$('refresh').disabled=false;nextAt=Date.now()+60000}
+}
+function tick(){
+  if(busy||!nextAt)return;
+  const left=Math.ceil((nextAt-Date.now())/1000);
+  if(left<=0){if(!document.hidden)load()}else $('wNext').textContent=`Pengecekan berikutnya ${left} detik lagi`;
+}
+$('refresh').onclick=()=>load(true);
 load();
-setInterval(load,5*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=nextAt)load()});
 </script>
 </body>
 </html>
